@@ -1,13 +1,13 @@
 package com.employee.hierarchy.validator;
 
-import com.employee.hierarchy.exception.HierarchyValidationException;
-import com.employee.hierarchy.model.Employee;
-
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.ArrayList;
+
+import com.employee.hierarchy.exception.HierarchyValidationException;
+import com.employee.hierarchy.model.Employee;
 
 /**
  * Validates structural integrity of the built employee hierarchy.
@@ -90,16 +90,16 @@ public class HierarchyValidator {
     private void detectCycles(Map<String, Employee> employeeMap, Employee ceo) {
         Set<String> visited = new HashSet<>();
         Set<String> recursionStack = new HashSet<>();
-        dfs(ceo, visited, recursionStack);
+        searchHierarchy(ceo, visited, recursionStack);
     }
 
-    private void dfs(Employee employee, Set<String> visited, Set<String> recursionStack) {
+    private void searchHierarchy(Employee employee, Set<String> visited, Set<String> recursionStack) {
         visited.add(employee.getId());
         recursionStack.add(employee.getId());
 
         for (Employee subordinate : employee.getSubordinates()) {
             if (!visited.contains(subordinate.getId())) {
-                dfs(subordinate, visited, recursionStack);
+                searchHierarchy(subordinate, visited, recursionStack);
             } else if (recursionStack.contains(subordinate.getId())) {
                 throw new HierarchyValidationException(String.format(
                         "Circular hierarchy detected: Employee '%s' (%s %s) is part of a management cycle.",

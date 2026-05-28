@@ -1,10 +1,10 @@
 package com.employee.hierarchy.builder;
 
-import com.employee.hierarchy.model.Employee;
-
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
+import com.employee.hierarchy.model.Employee;
 
 /**
  * Builds the in-memory employee hierarchy from a flat list of validated employees.

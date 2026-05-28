@@ -12,7 +12,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.net.URISyntaxException;
 import java.net.URL;
-import java.nio.file.Paths;
+import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -34,16 +34,16 @@ class EmployeeHierarchyApplicationTest {
 
     /** Windows-safe path resolver for src/test/resources/integration/. */
     private String integrationPath(String filename) throws URISyntaxException {
-        URL resource = getClass().getClassLoader().getResource("integration/" + filename);
+        URL resource = getClass().getClassLoader().getResource("integrationmocks/" + filename);
         assertNotNull(resource, "Integration resource not found: " + filename);
-        return Paths.get(resource.toURI()).toString();
+        return Path.of(resource.toURI()).toString();
     }
 
     /** Windows-safe path resolver for src/test/resources/mock/. */
     private String mockPath(String filename) throws URISyntaxException {
-        URL resource = getClass().getClassLoader().getResource("mock/" + filename);
+        URL resource = getClass().getClassLoader().getResource("integrationmocks/" + filename);
         assertNotNull(resource, "Mock resource not found: " + filename);
-        return Paths.get(resource.toURI()).toString();
+        return Path.of(resource.toURI()).toString();
     }
 
     // -------------------------------------------------------------------------

@@ -4,6 +4,10 @@ This project is a console-based Java application designed to analyze an organiza
 
 The application is built using **Java 17** and **Maven**, following a simple, layered design with clear separation of concerns — no frameworks, no dependency injection.
 
+## 💡 Assumptions & Constraints
+
+*   **No Frameworks Used**: The project requirement didn't specify to use any framework like Spring Boot, which is why this has been built purely using Java SE.
+
 ## 🚀 Features
 
 *   **CSV Parsing**: Reads employee data using Apache Commons CSV with BOM stripping, column consistency checks, and rejection of malformed rows.
@@ -48,14 +52,14 @@ This will produce the executable artifact at `target/app.jar`.
 Run the compiled JAR file, passing the path to your CSV file as the first argument:
 
 ```bash
-java -jar target/app.jar src/test/resources/mock/valid.csv
+java -jar target/app.jar src/test/resources/integrationmocks/valid_clean.csv
 ```
 
 ### Expected Output Format
 
 ```text
 Starting Employee Hierarchy Analysis...
-File to analyze: src/test/resources/mock/valid.csv
+File to analyze: src/test/resources/integrationmocks/valid_clean.csv
 
 ===== ANALYSIS REPORT =====
 
@@ -63,7 +67,7 @@ Managers earning less:
   None
 
 Managers earning more:
-  - Manager Joe Doe (ID: 123) is overpaid by 22500.00. Their salary (60000.00) exceeds the allowed maximum of 37500.00 (50% more than the average subordinate salary of 25000.00).
+  None
 
 Employees with long reporting lines:
   None
@@ -89,5 +93,4 @@ The project contains a comprehensive automated test suite:
     *   `validator/`: Validation components (`FileValidator`, `CsvStructureValidator`, `EmployeeRecordValidator`, `HierarchyValidator`).
     *   `Main.java`: Application entry point.
 *   `src/test/resources/`
-    *   `integration/`: CSV files for end-to-end pipeline tests.
-    *   `mock/`: CSV files for unit-level validator and parser tests.
+    *   `integrationmocks/`: CSV files for both unit-level and end-to-end pipeline tests.

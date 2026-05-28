@@ -41,7 +41,7 @@ class CsvParserTest {
                                    "123,Joe,Doe,60000,\n" +
                                    "124,Jane,Smith,50000,123\n");
                                    
-        List<CSVRecord> records = parser.parse(csvPath.toString());
+        List<CSVRecord> records = parser.parse(csvPath);
         
         assertEquals(2, records.size());
         assertEquals("Joe", records.get(0).get("firstName"));
@@ -54,7 +54,7 @@ class CsvParserTest {
         // An unclosed quote inside a field usually throws an IOException in Apache Commons CSV
         Files.writeString(csvPath, "Id,name\n123,\"Joe Doe");
         
-        InvalidCsvFormatException ex = assertThrows(InvalidCsvFormatException.class, () -> parser.parse(csvPath.toString()));
+        InvalidCsvFormatException ex = assertThrows(InvalidCsvFormatException.class, () -> parser.parse(csvPath));
         assertTrue(ex.getMessage().contains("A critical error occurred while reading the CSV data"), "Message: " + ex.getMessage());
     }
 
@@ -64,7 +64,7 @@ class CsvParserTest {
         // 3 headers, but 4 values in second row
         Files.writeString(csvPath, "Id,name,salary\n123,Joe Doe,60000\n124,Jane,Smith,50000,EXTRA"); 
         
-        InvalidCsvFormatException ex = assertThrows(InvalidCsvFormatException.class, () -> parser.parse(csvPath.toString()));
+        InvalidCsvFormatException ex = assertThrows(InvalidCsvFormatException.class, () -> parser.parse(csvPath));
         assertTrue(ex.getMessage().contains("Data misalignment at row"), "Message: " + ex.getMessage());
     }
 
@@ -74,7 +74,7 @@ class CsvParserTest {
         String utf8Content = "Id,firstName\n123,Jöe®\n124,Jāne";
         Files.writeString(csvPath, utf8Content, StandardCharsets.UTF_8);
         
-        List<CSVRecord> records = parser.parse(csvPath.toString());
+        List<CSVRecord> records = parser.parse(csvPath);
         assertEquals(2, records.size());
         assertEquals("Jöe®", records.get(0).get("firstName"));
         assertEquals("Jāne", records.get(1).get("firstName"));

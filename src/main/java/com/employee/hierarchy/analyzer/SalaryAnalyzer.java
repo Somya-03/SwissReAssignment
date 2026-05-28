@@ -1,12 +1,12 @@
 package com.employee.hierarchy.analyzer;
 
-import com.employee.hierarchy.dto.SalaryViolation;
-import com.employee.hierarchy.dto.SalaryViolationType;
-import com.employee.hierarchy.model.Employee;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+
+import com.employee.hierarchy.dto.SalaryViolation;
+import com.employee.hierarchy.dto.SalaryViolationType;
+import com.employee.hierarchy.model.Employee;
 
 /**
  * Analyzes manager salaries relative to the average salary of their direct subordinates.

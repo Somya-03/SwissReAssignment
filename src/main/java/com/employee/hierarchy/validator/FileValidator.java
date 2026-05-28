@@ -1,20 +1,19 @@
 package com.employee.hierarchy.validator;
 
-import com.employee.hierarchy.exception.InvalidFileException;
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
+
+import com.employee.hierarchy.exception.InvalidFileException;
 
 public class FileValidator {
 
     // Default max size 10MB
-    private static final long DEFAULT_MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024;
+    private static final long DEFAULT_MAX_CSV_SIZE_BYTES = 10 * 1024 * 1024;
     private final long maxFileSizeBytes;
 
     public FileValidator() {
-        this(DEFAULT_MAX_FILE_SIZE_BYTES);
+        this(DEFAULT_MAX_CSV_SIZE_BYTES);
     }
 
     public FileValidator(long maxFileSizeBytes) {
@@ -22,11 +21,11 @@ public class FileValidator {
     }
 
     public void validate(String filePath) {
-        if (filePath == null || filePath.trim().isEmpty()) {
+        if (filePath == null || filePath.isBlank()) {
             throw new InvalidFileException("File path cannot be null or empty");
         }
 
-        Path path = Paths.get(filePath);
+        Path path = Path.of(filePath);
 
         validateExists(path);
         validateExtension(path);

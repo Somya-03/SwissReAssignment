@@ -36,7 +36,7 @@ class CsvStructureValidatorTest {
         Path csvPath = tempDir.resolve("valid.csv");
         Files.writeString(csvPath, "Id,firstName,lastName,salary,managerId\n123,Joe,Doe,60000,");
         
-        assertDoesNotThrow(() -> validator.validate(csvPath.toString()));
+        assertDoesNotThrow(() -> validator.validate(csvPath));
     }
 
     @Test
@@ -44,7 +44,7 @@ class CsvStructureValidatorTest {
         Path csvPath = tempDir.resolve("missing.csv");
         Files.writeString(csvPath, "Id,firstName,lastName,salary\n123,Joe,Doe,60000"); 
         
-        ValidationException exception = assertThrows(ValidationException.class, () -> validator.validate(csvPath.toString()));
+        ValidationException exception = assertThrows(ValidationException.class, () -> validator.validate(csvPath));
         assertTrue(exception.getMessage().contains("missing required columns"));
     }
 
@@ -53,7 +53,7 @@ class CsvStructureValidatorTest {
         Path csvPath = tempDir.resolve("extra.csv");
         Files.writeString(csvPath, "Id,firstName,lastName,salary,managerId,extraColumn\n123,Joe,Doe,60000,,extra"); 
         
-        ValidationException exception = assertThrows(ValidationException.class, () -> validator.validate(csvPath.toString()));
+        ValidationException exception = assertThrows(ValidationException.class, () -> validator.validate(csvPath));
         assertTrue(exception.getMessage().contains("extra columns"));
     }
 
@@ -62,7 +62,7 @@ class CsvStructureValidatorTest {
         Path csvPath = tempDir.resolve("wrong_order.csv");
         Files.writeString(csvPath, "Id,lastName,firstName,salary,managerId\n123,Doe,Joe,60000,"); 
         
-        ValidationException exception = assertThrows(ValidationException.class, () -> validator.validate(csvPath.toString()));
+        ValidationException exception = assertThrows(ValidationException.class, () -> validator.validate(csvPath));
         assertTrue(exception.getMessage().contains("Incorrect header at column 2"));
     }
 }

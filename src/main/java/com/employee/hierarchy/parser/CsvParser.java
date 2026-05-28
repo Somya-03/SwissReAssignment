@@ -1,23 +1,22 @@
 package com.employee.hierarchy.parser;
 
-import com.employee.hierarchy.exception.InvalidCsvFormatException;
-import org.apache.commons.csv.CSVFormat;
-import org.apache.commons.csv.CSVParser;
-import org.apache.commons.csv.CSVRecord;
-
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.apache.commons.csv.CSVFormat;
+import org.apache.commons.csv.CSVParser;
+import org.apache.commons.csv.CSVRecord;
+
+import com.employee.hierarchy.exception.InvalidCsvFormatException;
+
 public class CsvParser {
 
-    public List<CSVRecord> parse(String filePath) {
-        Path path = Paths.get(filePath);
+    public List<CSVRecord> parse(Path path) {
         List<CSVRecord> parsedRecords = new ArrayList<>();
 
         // Configure CSV format

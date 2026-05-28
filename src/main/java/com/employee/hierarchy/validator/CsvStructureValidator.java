@@ -1,27 +1,25 @@
 package com.employee.hierarchy.validator;
 
-import com.employee.hierarchy.exception.ValidationException;
-import org.apache.commons.csv.CSVFormat;
-import org.apache.commons.csv.CSVParser;
-
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.util.Arrays;
 import java.util.List;
+
+import org.apache.commons.csv.CSVFormat;
+import org.apache.commons.csv.CSVParser;
+
+import com.employee.hierarchy.exception.ValidationException;
 
 public class CsvStructureValidator {
 
-    private static final List<String> EXPECTED_HEADERS = Arrays.asList(
+    private static final List<String> EXPECTED_HEADERS = List.of(
             "Id", "firstName", "lastName", "salary", "managerId"
     );
 
-    public void validate(String filePath) {
-        Path path = Paths.get(filePath);
-
+    public void validate(Path path) {
+        
         try (BufferedReader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
             
             // Skip UTF-8 BOM if present so it doesn't pollute the first header
@@ -33,7 +31,7 @@ public class CsvStructureValidator {
             try (CSVParser csvParser = new CSVParser(reader, CSVFormat.DEFAULT.builder().setHeader().build())) {
                 List<String> actualHeaders = csvParser.getHeaderNames();
 
-                if (actualHeaders == null || actualHeaders.isEmpty()) {
+                if (actualHeaders.isEmpty()) {
                     throw new ValidationException("The CSV file appears to be completely empty or is missing the header row.");
                 }
 

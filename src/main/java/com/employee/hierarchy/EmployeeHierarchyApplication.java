@@ -1,15 +1,17 @@
 package com.employee.hierarchy;
 
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+
+import org.apache.commons.csv.CSVRecord;
+
 import com.employee.hierarchy.analyzer.ReportingLineAnalyzer;
 import com.employee.hierarchy.analyzer.SalaryAnalyzer;
 import com.employee.hierarchy.builder.HierarchyBuilder;
 import com.employee.hierarchy.dto.AnalysisReport;
 import com.employee.hierarchy.dto.ReportingLineViolation;
 import com.employee.hierarchy.dto.SalaryViolation;
-import com.employee.hierarchy.exception.HierarchyValidationException;
-import com.employee.hierarchy.exception.InvalidCsvFormatException;
-import com.employee.hierarchy.exception.InvalidFileException;
-import com.employee.hierarchy.exception.ValidationException;
 import com.employee.hierarchy.mapper.EmployeeMapper;
 import com.employee.hierarchy.model.Employee;
 import com.employee.hierarchy.parser.CsvParser;
@@ -18,25 +20,19 @@ import com.employee.hierarchy.validator.CsvStructureValidator;
 import com.employee.hierarchy.validator.EmployeeRecordValidator;
 import com.employee.hierarchy.validator.FileValidator;
 import com.employee.hierarchy.validator.HierarchyValidator;
-import org.apache.commons.csv.CSVRecord;
-
-import java.util.List;
-import java.util.Map;
 
 /**
  * Orchestrates the full employee hierarchy analysis pipeline.
  *
- * Steps (fail-fast):
- *   1. Validate file (exists, readable, .csv, non-empty, within size limit)
- *   2. Validate CSV structure (exact headers in exact order)
- *   3. Parse CSV records
- *   4. Map records to Employee domain objects and validate each record
- *   5. Build the in-memory hierarchy
- *   6. Validate the hierarchy (CEO, cycles, orphans, disconnected nodes)
- *   7. Run salary and reporting-line analyzers
- *   8. Print the formatted report
+ * Steps (fail-fast): 1. Validate file (exists, readable, .csv, non-empty,
+ * within size limit) 2. Validate CSV structure (exact headers in exact order)
+ * 3. Parse CSV records 4. Map records to Employee domain objects and validate
+ * each record 5. Build the in-memory hierarchy 6. Validate the hierarchy (CEO,
+ * cycles, orphans, disconnected nodes) 7. Run salary and reporting-line
+ * analyzers 8. Print the formatted report
  *
- * Separated from {@link Main} so that tests can invoke it without System.exit().
+ * Separated from {@link Main} so that tests can invoke it without
+ * System.exit().
  */
 public class EmployeeHierarchyApplication {
 
@@ -52,21 +48,21 @@ public class EmployeeHierarchyApplication {
     private final ConsoleReportPrinter printer;
 
     public EmployeeHierarchyApplication(ConsoleReportPrinter printer) {
-        this.fileValidator         = new FileValidator();
-        this.structureValidator    = new CsvStructureValidator();
-        this.csvParser             = new CsvParser();
-        this.employeeMapper        = new EmployeeMapper();
-        this.recordValidator       = new EmployeeRecordValidator();
-        this.hierarchyBuilder      = new HierarchyBuilder();
-        this.hierarchyValidator    = new HierarchyValidator();
-        this.salaryAnalyzer        = new SalaryAnalyzer();
+        this.fileValidator = new FileValidator();
+        this.structureValidator = new CsvStructureValidator();
+        this.csvParser = new CsvParser();
+        this.employeeMapper = new EmployeeMapper();
+        this.recordValidator = new EmployeeRecordValidator();
+        this.hierarchyBuilder = new HierarchyBuilder();
+        this.hierarchyValidator = new HierarchyValidator();
+        this.salaryAnalyzer = new SalaryAnalyzer();
         this.reportingLineAnalyzer = new ReportingLineAnalyzer();
-        this.printer               = printer;
+        this.printer = printer;
     }
 
     /**
-     * Runs the full analysis pipeline for the given CSV file path.
-     * Throws specific exceptions on failure — caller decides how to handle them.
+     * Runs the full analysis pipeline for the given CSV file path. Throws
+     * specific exceptions on failure — caller decides how to handle them.
      *
      * @param filePath path to the employee CSV file
      * @return the completed AnalysisReport (salary + reporting line violations)
@@ -75,11 +71,12 @@ public class EmployeeHierarchyApplication {
         // Step 1 — File validation
         fileValidator.validate(filePath);
 
+        Path path = Path.of(filePath);
         // Step 2 — CSV structure validation (headers)
-        structureValidator.validate(filePath);
+        structureValidator.validate(path);
 
         // Step 3 — Parse raw CSV records
-        List<CSVRecord> records = csvParser.parse(filePath);
+        List<CSVRecord> records = csvParser.parse(path);
 
         // Step 4 — Map to domain objects and validate each record
         List<Employee> employees = employeeMapper.map(records);

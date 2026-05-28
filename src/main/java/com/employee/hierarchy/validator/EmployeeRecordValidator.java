@@ -1,12 +1,12 @@
 package com.employee.hierarchy.validator;
 
-import com.employee.hierarchy.exception.ValidationException;
-import com.employee.hierarchy.model.Employee;
-
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.regex.Pattern;
+
+import com.employee.hierarchy.exception.ValidationException;
+import com.employee.hierarchy.model.Employee;
 
 public class EmployeeRecordValidator {
 
