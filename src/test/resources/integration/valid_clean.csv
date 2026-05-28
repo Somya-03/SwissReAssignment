@@ -1,0 +1,6 @@
+Id,firstName,lastName,salary,managerId
+1,Alice,Smith,120000,
+2,Bob,Jones,80000,1
+3,Carol,Lee,60000,2
+4,Dave,Park,55000,2
+5,Eve,Gray,45000,3
