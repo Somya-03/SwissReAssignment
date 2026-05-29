@@ -7,6 +7,8 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.ArrayList;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -115,4 +117,28 @@ class EmployeeRecordValidatorTest {
         ValidationException ex = assertThrows(ValidationException.class, () -> validator.validate(Collections.singletonList(emp)));
         assertTrue(ex.getMessage().contains("hidden or unprintable control characters"));
     }
+    @Test
+    void testExactly1000Employees_passes() {
+        List<Employee> employees = new ArrayList<>();
+        for (int i = 1; i <= 1000; i++) {
+            employees.add(new Employee(String.valueOf(i), "Employee", "Smith", 50000, i == 1 ? null : "1"));
+        }
+        assertDoesNotThrow(() -> validator.validate(employees));
+    }
+
+    @Test
+    void test1001Employees_throwsValidationException() {
+        List<Employee> employees = new ArrayList<>();
+        for (int i = 1; i <= 1001; i++) {
+            employees.add(new Employee(String.valueOf(i), "Employee", "Smith", 50000, i == 1 ? null : "1"));
+        }
+        ValidationException ex = assertThrows(ValidationException.class, () -> validator.validate(employees));
+        assertTrue(ex.getMessage().contains("1001"),
+                "Error message should include the actual count (1001)");
+        assertTrue(ex.getMessage().contains("1000"),
+                "Error message should mention the maximum limit (1000)");
+        assertTrue(ex.getMessage().contains("exceeds the maximum allowed limit"),
+                "Error message should describe that the limit has been exceeded");
+    }
 }
+

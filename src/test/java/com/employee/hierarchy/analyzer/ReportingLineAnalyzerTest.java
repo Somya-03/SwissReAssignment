@@ -1,15 +1,16 @@
 package com.employee.hierarchy.analyzer;
 
-import com.employee.hierarchy.dto.ReportingLineViolation;
-import com.employee.hierarchy.model.Employee;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import com.employee.hierarchy.dto.ReportingLineViolation;
+import com.employee.hierarchy.model.Employee;
 
 class ReportingLineAnalyzerTest {
 
@@ -52,10 +53,6 @@ class ReportingLineAnalyzerTest {
         }
     }
 
-    // -------------------------------------------------------------------------
-    // CEO handling
-    // -------------------------------------------------------------------------
-
     @Test
     void testCeoAloneProducesNoViolation() {
         Employee ceo = new Employee("0", "Alice", "Smith", 200000, null);
@@ -63,40 +60,28 @@ class ReportingLineAnalyzerTest {
         assertTrue(violations.isEmpty(), "CEO alone should produce no violations");
     }
 
-    // -------------------------------------------------------------------------
-    // Valid reporting depth (at or below 4 managers between)
-    // -------------------------------------------------------------------------
-
     @Test
     void testZeroManagersBetween_compliant() {
-        // CEO → Emp1: 0 managers between Emp1 and CEO
         Employee ceo = buildChain(1);
         assertTrue(analyzer.analyze(toMap(ceo), ceo).isEmpty());
     }
 
     @Test
     void testOneManagerBetween_compliant() {
-        // CEO → M1 → Emp: 1 manager between Emp and CEO
         Employee ceo = buildChain(2);
         assertTrue(analyzer.analyze(toMap(ceo), ceo).isEmpty());
     }
 
     @Test
     void testFourManagersBetween_compliant() {
-        // CEO → M1 → M2 → M3 → M4 → Emp: exactly 4 managers between — at the limit, compliant
         Employee ceo = buildChain(5);
         List<ReportingLineViolation> violations = analyzer.analyze(toMap(ceo), ceo);
         assertTrue(violations.isEmpty(),
                 "Exactly 4 managers between is the limit — should NOT be a violation");
     }
 
-    // -------------------------------------------------------------------------
-    // Violations (more than 4 managers between)
-    // -------------------------------------------------------------------------
-
     @Test
     void testFiveManagersBetween_firstViolation() {
-        // CEO → M1 → M2 → M3 → M4 → M5 → Emp: 5 managers between — exceeded by 1
         Employee ceo = buildChain(6);
         List<ReportingLineViolation> violations = analyzer.analyze(toMap(ceo), ceo);
 
@@ -109,11 +94,8 @@ class ReportingLineAnalyzerTest {
 
     @Test
     void testSixManagersBetween_exceededByTwo() {
-        // CEO → M1 → ... → M6 → Emp: 6 managers between — exceeded by 2
         Employee ceo = buildChain(7);
         List<ReportingLineViolation> violations = analyzer.analyze(toMap(ceo), ceo);
-
-        // Employees at link-6 (5 between) and link-7 (6 between) both violate
         assertEquals(2, violations.size());
 
         ReportingLineViolation deepest = violations.stream()
@@ -125,9 +107,6 @@ class ReportingLineAnalyzerTest {
 
     @Test
     void testMultipleBranchesOnlyDeepOneViolates() {
-        // CEO has two branches:
-        //   Branch A: CEO → A1 → A2 (1 manager between A2)  — compliant
-        //   Branch B: CEO → B1 → B2 → B3 → B4 → B5 → B6 (5 managers between B6) — VIOLATION
         Employee ceo = new Employee("0", "CEO", "Root", 200000, null);
         Employee a1  = new Employee("A1", "Ana",  "Smith", 70000, "0");
         Employee a2  = new Employee("A2", "Ana2", "Smith", 60000, "A1");

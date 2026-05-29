@@ -14,10 +14,17 @@ public class EmployeeRecordValidator {
     private static final Pattern CONTROL_CHAR_PATTERN = Pattern.compile("[\\p{Cntrl}]");
     private static final double MAX_SALARY = 10000000.0;
     private static final int MAX_LENGTH = 15;
+    private static final int MAX_EMPLOYEES = 1000;
 
     public void validate(List<Employee> employees) {
         if (employees == null || employees.isEmpty()) {
             throw new ValidationException("The CSV file contains no employee records to analyze.");
+        }
+
+        if (employees.size() > MAX_EMPLOYEES) {
+            throw new ValidationException(String.format(
+                    "The CSV file contains %d employee records, which exceeds the maximum allowed limit of %d employees.",
+                    employees.size(), MAX_EMPLOYEES));
         }
 
         Set<String> seenIds = new HashSet<>();

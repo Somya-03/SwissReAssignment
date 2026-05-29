@@ -1,20 +1,24 @@
 package com.employee.hierarchy;
 
-import com.employee.hierarchy.dto.AnalysisReport;
-import com.employee.hierarchy.exception.HierarchyValidationException;
-import com.employee.hierarchy.exception.InvalidFileException;
-import com.employee.hierarchy.exception.ValidationException;
-import com.employee.hierarchy.report.ConsoleReportPrinter;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.file.Path;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import com.employee.hierarchy.dto.AnalysisReport;
+import com.employee.hierarchy.exception.HierarchyValidationException;
+import com.employee.hierarchy.exception.InvalidFileException;
+import com.employee.hierarchy.exception.ValidationException;
+import com.employee.hierarchy.report.ConsoleReportPrinter;
 
 /**
  * End-to-end integration tests for the full analysis pipeline.
@@ -46,10 +50,6 @@ class EmployeeHierarchyApplicationTest {
         return Path.of(resource.toURI()).toString();
     }
 
-    // -------------------------------------------------------------------------
-    // Happy path — valid, clean hierarchy
-    // -------------------------------------------------------------------------
-
     @Test
     void testValidCleanHierarchy_reportPrinted() throws URISyntaxException {
         AnalysisReport report = app.run(integrationPath("valid_clean.csv"));
@@ -66,17 +66,11 @@ class EmployeeHierarchyApplicationTest {
     void testValidCleanHierarchy_returnsReport() throws URISyntaxException {
         AnalysisReport report = app.run(integrationPath("valid_clean.csv"));
         assertNotNull(report);
-        // valid_clean has 5 employees; reporting lines all ≤ 4 deep
         assertTrue(report.getReportingLineViolations().isEmpty());
     }
 
-    // -------------------------------------------------------------------------
-    // Salary violations
-    // -------------------------------------------------------------------------
-
     @Test
     void testSalaryUnderpaid_violationDetected() throws URISyntaxException {
-        // CEO(30k) -> Bob(80k): CEO must earn ≥ 80k*1.2=96k → underpaid
         AnalysisReport report = app.run(integrationPath("salary_underpaid.csv"));
         assertEquals(1, report.getSalaryViolations().size());
         assertTrue(report.getSalaryViolations().get(0).getReason().contains("underpaid"));
@@ -87,7 +81,6 @@ class EmployeeHierarchyApplicationTest {
 
     @Test
     void testSalaryOverpaid_violationDetected() throws URISyntaxException {
-        // CEO(500k) -> Bob(50k), Carol(50k): avg=50k, max=75k → CEO overpaid by 425k
         AnalysisReport report = app.run(integrationPath("salary_overpaid.csv"));
         assertEquals(1, report.getSalaryViolations().size());
         assertTrue(report.getSalaryViolations().get(0).getReason().contains("overpaid"));
@@ -96,14 +89,8 @@ class EmployeeHierarchyApplicationTest {
         assertTrue(output.contains("Managers earning more:"));
     }
 
-    // -------------------------------------------------------------------------
-    // Reporting line violations
-    // -------------------------------------------------------------------------
-
     @Test
     void testLongReportingLine_violationDetected() throws URISyntaxException {
-        // Chain: Alice(CEO)→Bob→Carol→Dave→Eve→Frank→Grace
-        // Grace has 5 managers between her and CEO (Bob,Carol,Dave,Eve,Frank) — VIOLATION
         AnalysisReport report = app.run(integrationPath("long_reporting_line.csv"));
         assertEquals(1, report.getReportingLineViolations().size());
         assertEquals(1, report.getReportingLineViolations().get(0).getExcessManagersCount());
@@ -112,10 +99,6 @@ class EmployeeHierarchyApplicationTest {
         String output = capturedOutput.toString();
         assertTrue(output.contains("Grace"));
     }
-
-    // -------------------------------------------------------------------------
-    // Multiple violations in one file
-    // -------------------------------------------------------------------------
 
     @Test
     void testMultipleViolations_allDetected() throws URISyntaxException {
@@ -126,10 +109,6 @@ class EmployeeHierarchyApplicationTest {
                 "Expected reporting line violations");
     }
 
-    // -------------------------------------------------------------------------
-    // Fail-fast — record validation
-    // -------------------------------------------------------------------------
-
     @Test
     void testDuplicateId_failsFast() throws URISyntaxException {
         ValidationException ex = assertThrows(ValidationException.class,
@@ -137,20 +116,12 @@ class EmployeeHierarchyApplicationTest {
         assertTrue(ex.getMessage().contains("Duplicate record found"));
     }
 
-    // -------------------------------------------------------------------------
-    // Fail-fast — hierarchy validation
-    // -------------------------------------------------------------------------
-
     @Test
     void testMissingManager_failsFast() throws URISyntaxException {
         HierarchyValidationException ex = assertThrows(HierarchyValidationException.class,
                 () -> app.run(integrationPath("missing_manager.csv")));
         assertTrue(ex.getMessage().contains("does not exist in the file"));
     }
-
-    // -------------------------------------------------------------------------
-    // Fail-fast — file validation
-    // -------------------------------------------------------------------------
 
     @Test
     void testNonExistentFile_failsFast() {
@@ -167,14 +138,22 @@ class EmployeeHierarchyApplicationTest {
         assertTrue(ex.getMessage().contains(".csv"));
     }
 
-    // -------------------------------------------------------------------------
-    // Fail-fast — empty body
-    // -------------------------------------------------------------------------
-
     @Test
     void testEmptyBody_failsFast() throws URISyntaxException {
         ValidationException ex = assertThrows(ValidationException.class,
                 () -> app.run(mockPath("emptybody.csv")));
         assertTrue(ex.getMessage().contains("no employee records to analyze"));
+    }
+
+    @Test
+    void test1001Employees_exceedsLimitAndFailsFast() throws URISyntaxException {
+        ValidationException ex = assertThrows(ValidationException.class,
+                () -> app.run(integrationPath("limit_1001_employees.csv")));
+        assertTrue(ex.getMessage().contains("1001"),
+                "Error message should include the actual count (1001)");
+        assertTrue(ex.getMessage().contains("1000"),
+                "Error message should mention the maximum limit (1000)");
+        assertTrue(ex.getMessage().contains("exceeds the maximum allowed limit"),
+                "Error message should describe that the limit has been exceeded");
     }
 }

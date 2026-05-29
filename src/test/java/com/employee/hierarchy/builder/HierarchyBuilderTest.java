@@ -1,14 +1,18 @@
 package com.employee.hierarchy.builder;
 
-import com.employee.hierarchy.model.Employee;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import com.employee.hierarchy.model.Employee;
 
 class HierarchyBuilderTest {
 
@@ -18,8 +22,6 @@ class HierarchyBuilderTest {
     void setUp() {
         builder = new HierarchyBuilder();
     }
-
-    // CEO: 100 -> Manager: 200 -> 300, 400
     private List<Employee> sampleEmployees() {
         Employee ceo     = new Employee("100", "Alice", "Smith", 150000, null);
         Employee manager = new Employee("200", "Bob",   "Jones",  90000, "100");
@@ -83,8 +85,6 @@ class HierarchyBuilderTest {
 
     @Test
     void testUnknownManagerIdIsIgnored() {
-        // An employee who references a managerId not in the dataset
-        // HierarchyValidator will catch this; HierarchyBuilder should not throw
         Employee orphan = new Employee("999", "Eve", "Grey", 50000, "NONEXISTENT");
         List<Employee> employees = Arrays.asList(orphan);
 

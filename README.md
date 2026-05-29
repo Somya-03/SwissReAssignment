@@ -22,7 +22,7 @@ The application is built using **Java 17** and **Maven**, following a simple, la
 
 The application follows a strict 9-step pipeline orchestrated by `EmployeeHierarchyApplication`:
 
-1.  **File Validation**: Ensures the file exists, is readable, has a `.csv` extension, is non-empty, and does not exceed 10 MB.
+1.  **File Validation**: Ensures the file exists, is readable, has a `.csv` extension, is non-empty, and does not exceed 500 KB (to accommodate max 1000 employees).
 2.  **CSV Structure Validation**: Enforces exact header matches (`Id,firstName,lastName,salary,managerId`) — correct column names, correct count, correct order. The file is intentionally read at this step before full parsing, so that a header error causes an immediate, clear failure without loading all rows.
 3.  **CSV Parsing**: Opens the file a second time and converts all rows into raw CSV records, rejecting any row with a mismatched column count.
 4.  **Domain Mapping**: Converts raw CSV records into `Employee` domain objects, including salary type parsing.

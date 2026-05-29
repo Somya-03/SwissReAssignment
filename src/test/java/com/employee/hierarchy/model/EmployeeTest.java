@@ -1,8 +1,11 @@
 package com.employee.hierarchy.model;
 
-import org.junit.jupiter.api.Test;
 import java.util.List;
-import static org.junit.jupiter.api.Assertions.*;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.Test;
 
 class EmployeeTest {
 
@@ -43,8 +46,6 @@ class EmployeeTest {
         Employee sub = new Employee();
         emp.addSubordinate(sub);
         assertEquals(1, emp.getSubordinates().size());
-        
-        // Attempting to modify the returned list shouldn't modify the internal list (defensive copy test)
         emp.getSubordinates().clear();
         assertEquals(1, emp.getSubordinates().size(), "Internal subordinates list should be safe from external modification");
     }

@@ -1,10 +1,12 @@
 package com.employee.hierarchy.dto;
 
-import com.employee.hierarchy.model.Employee;
-import com.employee.hierarchy.dto.SalaryViolationType;
-import org.junit.jupiter.api.Test;
 import java.util.Arrays;
-import static org.junit.jupiter.api.Assertions.*;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import org.junit.jupiter.api.Test;
+
+import com.employee.hierarchy.model.Employee;
 
 class DtoTest {
 
@@ -41,8 +43,6 @@ class DtoTest {
 
         assertEquals(1, report.getSalaryViolations().size());
         assertEquals(1, report.getReportingLineViolations().size());
-
-        // Test immutability
         assertThrows(UnsupportedOperationException.class, () -> {
             report.getSalaryViolations().add(new SalaryViolation(emp, 0, "", SalaryViolationType.UNDERPAID));
         });

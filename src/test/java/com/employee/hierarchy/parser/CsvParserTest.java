@@ -1,18 +1,20 @@
 package com.employee.hierarchy.parser;
 
-import com.employee.hierarchy.exception.InvalidCsvFormatException;
-import org.apache.commons.csv.CSVRecord;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
+import org.apache.commons.csv.CSVRecord;
+import org.junit.jupiter.api.AfterEach;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import com.employee.hierarchy.exception.InvalidCsvFormatException;
 
 class CsvParserTest {
 
@@ -51,7 +53,6 @@ class CsvParserTest {
     @Test
     void testMalformedQuotes() throws IOException {
         Path csvPath = tempDir.resolve("malformed_quotes.csv");
-        // An unclosed quote inside a field usually throws an IOException in Apache Commons CSV
         Files.writeString(csvPath, "Id,name\n123,\"Joe Doe");
         
         InvalidCsvFormatException ex = assertThrows(InvalidCsvFormatException.class, () -> parser.parse(csvPath));
@@ -61,7 +62,6 @@ class CsvParserTest {
     @Test
     void testBrokenDelimiters() throws IOException {
         Path csvPath = tempDir.resolve("broken_delimiters.csv");
-        // 3 headers, but 4 values in second row
         Files.writeString(csvPath, "Id,name,salary\n123,Joe Doe,60000\n124,Jane,Smith,50000,EXTRA"); 
         
         InvalidCsvFormatException ex = assertThrows(InvalidCsvFormatException.class, () -> parser.parse(csvPath));

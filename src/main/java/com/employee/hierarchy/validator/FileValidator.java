@@ -8,8 +8,8 @@ import com.employee.hierarchy.exception.InvalidFileException;
 
 public class FileValidator {
 
-    // Default max size 10MB
-    private static final long DEFAULT_MAX_CSV_SIZE_BYTES = 10 * 1024 * 1024;
+    // Default max size 500KB
+    private static final long DEFAULT_MAX_CSV_SIZE_BYTES = 500 * 1024;
     private final long maxFileSizeBytes;
 
     public FileValidator() {

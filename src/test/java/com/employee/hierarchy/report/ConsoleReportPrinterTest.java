@@ -1,20 +1,20 @@
 package com.employee.hierarchy.report;
 
-import com.employee.hierarchy.dto.AnalysisReport;
-import com.employee.hierarchy.dto.ReportingLineViolation;
-import com.employee.hierarchy.dto.SalaryViolation;
-import com.employee.hierarchy.dto.SalaryViolationType;
-import com.employee.hierarchy.model.Employee;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.util.Arrays;
 import java.util.Collections;
 
+import org.junit.jupiter.api.AfterEach;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import com.employee.hierarchy.dto.AnalysisReport;
+import com.employee.hierarchy.dto.ReportingLineViolation;
+import com.employee.hierarchy.dto.SalaryViolation;
+import com.employee.hierarchy.dto.SalaryViolationType;
+import com.employee.hierarchy.model.Employee;
 
 class ConsoleReportPrinterTest {
 
@@ -42,8 +42,6 @@ class ConsoleReportPrinterTest {
         assertTrue(output.contains("Managers earning less:"));
         assertTrue(output.contains("Managers earning more:"));
         assertTrue(output.contains("Employees with long reporting lines:"));
-        
-        // Assert all sections show "None"
         int noneCount = output.split("None").length - 1;
         assertTrue(noneCount >= 3, "Expected 'None' for all three sections");
     }
@@ -79,7 +77,6 @@ class ConsoleReportPrinterTest {
 
     @Test
     void testFormattingConsistency() {
-        // Ensure no exception is thrown when lists are null
         AnalysisReport report = new AnalysisReport(null, null);
         printer.print(report);
         String output = outContent.toString();

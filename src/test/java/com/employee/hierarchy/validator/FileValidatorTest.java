@@ -1,16 +1,18 @@
 package com.employee.hierarchy.validator;
 
-import com.employee.hierarchy.exception.InvalidFileException;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.Assumptions;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.AfterEach;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import com.employee.hierarchy.exception.InvalidFileException;
 
 class FileValidatorTest {
 
@@ -72,8 +74,6 @@ class FileValidatorTest {
     void testFileSizeExceedsLimit() throws IOException {
         Path largeCsv = tempDir.resolve("large.csv");
         Files.writeString(largeCsv, "dummy data");
-        
-        // Validator with 5 bytes limit
         FileValidator strictValidator = new FileValidator(5);
         
         InvalidFileException exception = assertThrows(InvalidFileException.class, () -> 
@@ -86,9 +86,6 @@ class FileValidatorTest {
     void testUnreadableFile() throws IOException {
         Path unreadableCsv = tempDir.resolve("unreadable.csv");
         Files.writeString(unreadableCsv, "content");
-        
-        // Attempt to make file unreadable. 
-        // This may not work on Windows depending on user privileges, so we use Assumptions.
         Assumptions.assumeTrue(unreadableCsv.toFile().setReadable(false, false) && !Files.isReadable(unreadableCsv),
             "OS does not support making file unreadable in this test environment");
         
