@@ -10,11 +10,11 @@ The application is built using **Java 17** and **Maven**, following a simple, la
 
 ## 🚀 Features
 
-*   **CSV Parsing**: Reads employee data using Apache Commons CSV with BOM stripping, column consistency checks, and rejection of malformed rows.
+*   **CSV Parsing**: Reads employee data using Apache Commons CSV, column consistency checks, and rejection of malformed rows.
 *   **Fail-Fast Validation**: Strict validation at multiple stages (file, header structure, individual records, and hierarchy) with descriptive error messages. The pipeline stops immediately on the first failure.
 *   **Cycle Detection**: Detects circular reporting structures using DFS traversal and rejects the input with a descriptive error.
 *   **Business Rules Enforcement**:
-    *   **Salary Bounds**: Managers must earn at least 20% more than the average salary of their direct subordinates, and no more than 50% more.
+    *   **Salary Bounds**: Managers must earn at least 20% more than the average salary of their direct subordinates, and no more than 50% than the average salary of their direct subordinates.
     *   **Reporting Depth**: Employees cannot have more than 4 managers between themselves and the CEO.
 *   **Comprehensive Testing**: Includes unit tests and full end-to-end integration tests.
 
